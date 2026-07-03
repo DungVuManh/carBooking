@@ -23,6 +23,10 @@ export const getTrips = asyncHandler(async (req, res) => {
 
   if (date) {
     query.date = date; // Ví dụ: YYYY-MM-DD
+  } else {
+    // Nếu không chọn ngày cụ thể, chỉ hiển thị chuyến từ hôm nay trở đi
+    const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+    query.date = { $gte: today };
   }
 
   const trips = await Trip.find(query).populate('routeId');

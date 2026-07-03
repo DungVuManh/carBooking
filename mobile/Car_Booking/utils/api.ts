@@ -2,10 +2,10 @@ import axios from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Platform } from "react-native";
 
-// Use your computer's local IP address. 
+// Use your computer's local IP address.
 // This allows both physical devices (iOS/Android) and emulators/simulators to connect via WiFi.
 const getBaseUrl = () => {
-  return "http://192.168.1.197:3000/api";
+ return "http://192.168.1.7:3000/api";
 };
 
 const api = axios.create({

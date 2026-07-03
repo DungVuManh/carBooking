@@ -362,6 +362,7 @@ export default function HomeScreen() {
      value={date ? new Date(date) : new Date()}
      mode="date"
      display="default"
+     minimumDate={new Date()}
      onChange={(event, selectedDate) => {
       setShowDatePicker(Platform.OS === "ios");
       if (event.type === "set" && selectedDate) {
