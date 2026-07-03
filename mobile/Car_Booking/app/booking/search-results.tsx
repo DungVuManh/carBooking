@@ -2,12 +2,13 @@
  * UC04 - Màn hình Kết quả tìm kiếm chuyến xe
  * Premium 2026 redesign
  */
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View, Text, StyleSheet, SafeAreaView, ScrollView,
   TouchableOpacity, Platform, StatusBar,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import DateTimePicker from "@react-native-community/datetimepicker";
 import { COLORS, SPACING, RADIUS, SHADOWS, FONT_SIZE, FONT_WEIGHT } from '@/constants/theme';
 import { formatPrice, formatDate } from '../data/mockData';
 import { useSearchResults, type SortType } from '../../hooks/useSearchResults';
@@ -102,13 +103,53 @@ function TripCard({ trip, onPress }: { trip: any; onPress: () => void }) {
 
 // ─── SCREEN ────────────────────────────────────────────────────────────────────
 export default function SearchResultsScreen() {
-  const { from, to, date, time, sortBy, setSortBy, trips, handleSelectTrip, goBack } = useSearchResults();
+  const { from, to, date, time, sortBy, setSortBy, trips, handleSelectTrip, handleDateChange, goBack } = useSearchResults();
+  const [showDatePicker, setShowDatePicker] = useState(false);
 
   const SORT_OPTIONS = [
     { key: 'time', label: 'Giờ đi', icon: 'time-outline' as const },
     { key: 'price', label: 'Giá', icon: 'pricetag-outline' as const },
     { key: 'rating', label: 'Đánh giá', icon: 'star-outline' as const },
   ] as const;
+
+  const handlePrevDay = () => {
+    const currentDateStr = date || new Date().toISOString().split("T")[0];
+    const d = new Date(currentDateStr);
+    d.setDate(d.getDate() - 1);
+    
+    // Prevent past dates
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    if (d < today) return;
+
+    handleDateChange(d.toISOString().split("T")[0]);
+  };
+
+  const handleNextDay = () => {
+    const currentDateStr = date || new Date().toISOString().split("T")[0];
+    const d = new Date(currentDateStr);
+    d.setDate(d.getDate() + 1);
+    handleDateChange(d.toISOString().split("T")[0]);
+  };
+
+  const formatFullDate = (dateStr: string) => {
+    const d = dateStr ? new Date(dateStr) : new Date();
+    const days = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+    const dayName = days[d.getDay()];
+    const dd = d.getDate().toString().padStart(2, '0');
+    const mm = (d.getMonth() + 1).toString().padStart(2, '0');
+    const yy = d.getFullYear();
+    return `${dayName}, ${dd}/${mm}/${yy}`;
+  };
+
+  const isPrevDisabled = () => {
+    const currentDateStr = date || new Date().toISOString().split("T")[0];
+    const d = new Date(currentDateStr);
+    d.setHours(0, 0, 0, 0);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return d <= today;
+  };
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -120,11 +161,32 @@ export default function SearchResultsScreen() {
         <View style={styles.headerCenter}>
           <Text style={styles.headerRoute} numberOfLines={1}>{from} → {to}</Text>
           <Text style={styles.headerMeta}>
-            {date ? formatDate(date) : 'Hôm nay'}
-            {time ? ` · ${time}` : ''} · {trips.length} chuyến
+            {trips.length} chuyến {time ? ` · ${time}` : ''}
           </Text>
         </View>
         <View style={{ width: 44 }} />
+      </View>
+
+      {/* Date Selector Bar */}
+      <View style={styles.dateBarContainer}>
+        <View style={styles.dateBar}>
+          <TouchableOpacity 
+            style={styles.dateNavBtn} 
+            onPress={handlePrevDay} 
+            activeOpacity={0.75}
+            disabled={isPrevDisabled()}
+          >
+            <Ionicons name="chevron-back" size={20} color={isPrevDisabled() ? COLORS.border : COLORS.text} />
+          </TouchableOpacity>
+          
+          <TouchableOpacity onPress={() => setShowDatePicker(true)} activeOpacity={0.75} style={styles.dateCenter}>
+            <Text style={styles.dateFullText}>{formatFullDate(date)}</Text>
+          </TouchableOpacity>
+          
+          <TouchableOpacity style={styles.dateNavBtn} onPress={handleNextDay} activeOpacity={0.75}>
+            <Ionicons name="chevron-forward" size={20} color={COLORS.text} />
+          </TouchableOpacity>
+        </View>
       </View>
 
       {/* Sort Bar */}
@@ -172,6 +234,22 @@ export default function SearchResultsScreen() {
         )}
         <View style={{ height: 40 }} />
       </ScrollView>
+
+      {showDatePicker && (
+        <DateTimePicker
+          value={date ? new Date(date) : new Date()}
+          mode="date"
+          display="default"
+          minimumDate={new Date()}
+          onChange={(event, selectedDate) => {
+            setShowDatePicker(Platform.OS === "ios");
+            if (event.type === "set" && selectedDate) {
+              const localDate = new Date(selectedDate.getTime() - selectedDate.getTimezoneOffset() * 60000);
+              handleDateChange(localDate.toISOString().split("T")[0]);
+            }
+          }}
+        />
+      )}
     </SafeAreaView>
   );
 }
@@ -196,6 +274,37 @@ const styles = StyleSheet.create({
   headerCenter: { flex: 1, alignItems: 'center' },
   headerRoute: { fontSize: FONT_SIZE.lg, fontWeight: FONT_WEIGHT.extrabold, color: COLORS.white },
   headerMeta: { fontSize: FONT_SIZE.xs, color: 'rgba(255,255,255,0.75)', marginTop: 2 },
+
+  // Date Selector
+  dateBarContainer: {
+    backgroundColor: COLORS.background,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
+  },
+  dateBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: COLORS.white,
+    borderRadius: RADIUS.lg,
+    borderWidth: 1,
+    borderColor: COLORS.borderLight,
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: 10,
+    ...SHADOWS.small,
+  },
+  dateNavBtn: {
+    padding: SPACING.sm,
+  },
+  dateCenter: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  dateFullText: {
+    fontSize: FONT_SIZE.md,
+    fontWeight: FONT_WEIGHT.bold,
+    color: COLORS.text,
+  },
 
   // Sort
   sortBar: {

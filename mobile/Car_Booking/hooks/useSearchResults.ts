@@ -61,6 +61,9 @@ export function useSearchResults() {
       params: { tripId: trip._id || trip.id },
     });
   };
+  const handleDateChange = (newDate: string) => {
+    router.setParams({ date: newDate });
+  };
 
   return {
     from: from || '',
@@ -72,6 +75,7 @@ export function useSearchResults() {
     trips,
     loading,
     handleSelectTrip,
+    handleDateChange,
     goBack: () => router.back(),
   };
 }

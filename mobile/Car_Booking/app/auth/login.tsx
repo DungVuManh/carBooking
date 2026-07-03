@@ -236,24 +236,7 @@ export default function LoginScreen() {
        <Ionicons name="arrow-forward" size={18} color={COLORS.white} />
       </TouchableOpacity>
 
-      {/* Divider */}
-      <View style={styles.dividerRow}>
-       <View style={styles.dividerLine} />
-       <Text style={styles.dividerText}>Hoặc tiếp tục với</Text>
-       <View style={styles.dividerLine} />
-      </View>
 
-      {/* Social */}
-      <View style={styles.socialRow}>
-       <TouchableOpacity style={styles.socialBtn} activeOpacity={0.75}>
-        <Ionicons name="logo-google" size={20} color="#DB4437" />
-        <Text style={styles.socialBtnText}>Google</Text>
-       </TouchableOpacity>
-       <TouchableOpacity style={styles.socialBtn} activeOpacity={0.75}>
-        <Ionicons name="logo-facebook" size={20} color="#4267B2" />
-        <Text style={styles.socialBtnText}>Facebook</Text>
-       </TouchableOpacity>
-      </View>
 
       {/* Register */}
       <View style={styles.registerRow}>
