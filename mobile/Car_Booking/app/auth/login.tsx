@@ -213,19 +213,6 @@ export default function LoginScreen() {
        <Text style={styles.forgotText}>Quên mật khẩu?</Text>
       </TouchableOpacity>
 
-      {/* Demo hint */}
-      <View style={styles.demoBox}>
-       <Ionicons
-        name="information-circle-outline"
-        size={15}
-        color={COLORS.primary}
-       />
-       <View style={{ flex: 1 }}>
-        <Text style={styles.demoTitle}>Tài khoản thử nghiệm</Text>
-        <Text style={styles.demoText}>Khách: vananh@gmail.com · Bus2026</Text>
-       </View>
-      </View>
-
       {/* Login Button */}
       <TouchableOpacity
        style={styles.loginBtn}
@@ -235,8 +222,6 @@ export default function LoginScreen() {
        <Text style={styles.loginBtnText}>Đăng nhập</Text>
        <Ionicons name="arrow-forward" size={18} color={COLORS.white} />
       </TouchableOpacity>
-
-
 
       {/* Register */}
       <View style={styles.registerRow}>

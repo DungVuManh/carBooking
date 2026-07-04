@@ -93,11 +93,11 @@ export const updateUser = asyncHandler(async (req, res) => {
     }
   }
 
-  user.name = name || user.name;
-  user.email = email || user.email;
-  user.phone = phone || user.phone;
+  user.name = name !== undefined ? name : user.name;
+  user.email = email !== undefined ? email : user.email;
+  user.phone = phone !== undefined ? phone : user.phone;
   user.avatar = avatar !== undefined ? avatar : user.avatar;
-  user.role = role || user.role;
+  user.role = role !== undefined ? role : user.role;
 
   if (password) {
     user.password = password;
@@ -195,9 +195,9 @@ export const updateUserProfile = asyncHandler(async (req, res) => {
       }
     }
 
-    user.name = req.body.name || user.name;
-    user.email = req.body.email || user.email;
-    user.phone = req.body.phone || user.phone;
+    user.name = req.body.name !== undefined ? req.body.name : user.name;
+    user.email = req.body.email !== undefined ? req.body.email : user.email;
+    user.phone = req.body.phone !== undefined ? req.body.phone : user.phone;
     user.avatar = req.body.avatar !== undefined ? req.body.avatar : user.avatar;
     if (req.body.password) {
       user.password = req.body.password;
