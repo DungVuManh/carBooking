@@ -1,5 +1,7 @@
-import express from "express";
 import dotenv from "dotenv";
+dotenv.config();
+
+import express from "express";
 import cors from "cors";
 import "./config/db.js"; // Tự động kết nối MongoDB khi import
 
@@ -13,14 +15,12 @@ import authRoutes from "./routes/authRoutes.js";
 // Import Middlewares
 import { notFound, errorHandler } from "./middleware/errorMiddleware.js";
 
-dotenv.config();
-
 const app = express();
 
 // Middleware parse JSON
 app.use(
  cors({
-  origin: `http://localhost:8081`,
+  origin: process.env.CLIENT_URL || "*",
  }),
 );
 app.use(express.json());

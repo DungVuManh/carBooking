@@ -8,7 +8,7 @@ const connectDB = mongoose
   console.log("connected to mongodb`");
  })
  .catch((err) => {
-  console.log("err");
+  console.error("Lỗi kết nối MongoDB:", err.message);
  });
 
 mongoose.connection.on("disconnected", () => {
