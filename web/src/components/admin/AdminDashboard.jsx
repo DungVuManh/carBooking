@@ -52,6 +52,8 @@ export function AdminDashboard({
  onTripFormChange,
  onSaveRoute,
  onSaveTrip,
+ filterDate,
+ onFilterDateChange,
 }) {
  const { totalSold, totalRevenue, pendingCount, cancelledCount } = stats;
 
@@ -268,7 +270,40 @@ export function AdminDashboard({
      {activeTab === "trips" && (
       <section id="trips_panel">
        <div className="section-header">
-        <h2 className="section-title">Danh sách chuyến chạy chi tiết</h2>
+        <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+         <h2 className="section-title">Danh sách chuyến chạy chi tiết</h2>
+         <input
+          type="date"
+          className="form-input"
+          style={{
+           padding: "8px 12px",
+           width: "auto",
+           height: "40px",
+           border: "1.5px solid var(--border)",
+           borderRadius: "var(--radius-md)",
+           fontSize: "14px",
+           margin: 0
+          }}
+          value={filterDate}
+          onChange={(e) => onFilterDateChange(e.target.value)}
+         />
+         {filterDate && (
+          <button
+           className="btn-secondary"
+           style={{
+            padding: "0 16px",
+            height: "40px",
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            fontSize: "14px"
+           }}
+           onClick={() => onFilterDateChange("")}
+          >
+           Xem tất cả
+          </button>
+         )}
+        </div>
         <button
          className="action-btn"
          onClick={onOpenAddTrip}

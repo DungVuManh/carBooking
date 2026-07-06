@@ -61,9 +61,11 @@ function App() {
     setTripBusType,
     setTripBusNumber,
     setTripCompany,
-    setRouteModalVisible,
-    setTripModalVisible,
-  } = useAdminDashboard();
+     setRouteModalVisible,
+     setTripModalVisible,
+     filterDate,
+     setFilterDate,
+   } = useAdminDashboard();
 
   const handleLogout = () => {
     handleAuthLogout();
@@ -140,11 +142,13 @@ function App() {
       onConfirmBoarding={handleConfirmBoarding}
       onRouteModalClose={() => setRouteModalVisible(false)}
       onTripModalClose={() => setTripModalVisible(false)}
-      onRouteFormChange={handleRouteFormChange}
-      onTripFormChange={handleTripFormChange}
-      onSaveRoute={handleSaveRoute}
-      onSaveTrip={handleSaveTrip}
-    />
+       onRouteFormChange={handleRouteFormChange}
+       onTripFormChange={handleTripFormChange}
+       onSaveRoute={handleSaveRoute}
+       onSaveTrip={handleSaveTrip}
+       filterDate={filterDate}
+       onFilterDateChange={setFilterDate}
+     />
   );
 }
 

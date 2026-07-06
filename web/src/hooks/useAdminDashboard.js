@@ -8,6 +8,7 @@ export function useAdminDashboard() {
   const [routes, setRoutes] = useState([]);
   const [trips, setTrips] = useState([]);
   const [tickets, setTickets] = useState([]);
+  const [filterDate, setFilterDate] = useState('');
 
   const [routeModalVisible, setRouteModalVisible] = useState(false);
   const [tripModalVisible, setTripModalVisible] = useState(false);
@@ -37,20 +38,30 @@ export function useAdminDashboard() {
     return headers;
   };
 
+  const fetchTrips = async (dateVal) => {
+    try {
+      const url = dateVal ? `/api/trips?date=${dateVal}` : '/api/trips';
+      const res = await fetch(url, { headers: getAuthHeaders() });
+      const data = await res.json();
+      if (data.success) {
+        setTrips(data.data);
+      }
+    } catch (error) {
+      console.error('Error fetching trips:', error);
+    }
+  };
+
   const fetchData = async () => {
     try {
-      const [resRoutes, resTrips, resTickets] = await Promise.all([
+      const [resRoutes, resTickets] = await Promise.all([
         fetch('/api/routes', { headers: getAuthHeaders() }),
-        fetch('/api/trips', { headers: getAuthHeaders() }),
         fetch('/api/tickets', { headers: getAuthHeaders() })
       ]);
 
       const dataRoutes = await resRoutes.json();
-      const dataTrips = await resTrips.json();
       const dataTickets = await resTickets.json();
 
       if (dataRoutes.success) setRoutes(dataRoutes.data);
-      if (dataTrips.success) setTrips(dataTrips.data);
       if (dataTickets.success) setTickets(dataTickets.data);
     } catch (error) {
       console.error('Error fetching dashboard data:', error);
@@ -60,6 +71,10 @@ export function useAdminDashboard() {
   useEffect(() => {
     fetchData();
   }, []);
+
+  useEffect(() => {
+    fetchTrips(filterDate);
+  }, [filterDate]);
 
   const handleOpenAddRoute = () => {
     setEditingRoute(null);
@@ -197,6 +212,7 @@ export function useAdminDashboard() {
         if (data.success) {
           // Re-fetch to get populated fields
           fetchData();
+          fetchTrips(filterDate);
         }
       } else {
         const res = await fetch('/api/trips', {
@@ -207,6 +223,7 @@ export function useAdminDashboard() {
         const data = await res.json();
         if (data.success) {
           fetchData();
+          fetchTrips(filterDate);
         }
       }
       setTripModalVisible(false);
@@ -322,8 +339,9 @@ export function useAdminDashboard() {
     handleOpenEditTrip,
     handleSaveTrip,
     handleDeleteTrip,
-    handleConfirmBoarding,
-    stats,
-    formatPrice,
-  };
-}
+     stats,
+     formatPrice,
+     filterDate,
+     setFilterDate,
+   };
+ }

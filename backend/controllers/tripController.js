@@ -1,6 +1,8 @@
 import Trip from "../models/Trip.js";
 import Route from "../models/Route.js";
 import asyncHandler from "../middleware/asyncHandler.js";
+import jwt from "jsonwebtoken";
+import User from "../models/User.js";
 
 // @desc    Lấy danh sách chuyến xe
 // @route   GET /api/trips
@@ -21,14 +23,43 @@ export const getTrips = asyncHandler(async (req, res) => {
   query.to = { $regex: to, $options: "i" };
  }
 
+ // Kiểm tra xem request có phải từ admin hay không
+ let isAdmin = false;
+ if (
+  req.headers.authorization &&
+  req.headers.authorization.startsWith("Bearer")
+ ) {
+  try {
+   const token = req.headers.authorization.split(" ")[1];
+   if (token && token !== "null" && token !== "undefined") {
+    const decoded = jwt.verify(
+     token,
+     process.env.JWT_SECRET || "fallback_secret",
+    );
+    const user = await User.findById(decoded.id);
+    if (user && user.role === "admin") {
+     isAdmin = true;
+    }
+   }
+  } catch (error) {
+   // Bỏ qua lỗi verify để giữ API hoạt động public bình thường
+  }
+ }
+
  if (date) {
   query.date = date; // Ví dụ: YYYY-MM-DD
- } else {
-  // Nếu không chọn ngày cụ thể, chỉ hiển thị chuyến của HÔM NAY theo múi giờ Việt Nam (UTC+7)
+ } else if (!isAdmin) {
+  // Nếu không chọn ngày cụ thể và không phải admin, chỉ hiển thị chuyến của HÔM NAY theo múi giờ Việt Nam (UTC+7)
   const today = new Date(Date.now() + 7 * 60 * 60 * 1000)
    .toISOString()
    .split("T")[0];
   query.date = today;
+ } else {
+  // Đối với Admin, nếu không chọn ngày cụ thể, trả về tất cả chuyến xe sắp tới (từ hôm nay trở đi)
+  const today = new Date(Date.now() + 7 * 60 * 60 * 1000)
+   .toISOString()
+   .split("T")[0];
+  query.date = { $gte: today };
  }
 
  const trips = await Trip.find(query).populate("routeId");
