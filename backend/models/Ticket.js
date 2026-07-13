@@ -64,8 +64,20 @@ const ticketSchema = new mongoose.Schema(
     },
     paymentMethod: {
       type: String,
-      enum: ['qr', 'cash'],
+      enum: ['qr', 'cash', 'vnpay'],
       default: 'qr',
+    },
+    vnpayTransactionNo: {
+      type: String,
+    },
+    vnpayBankCode: {
+      type: String,
+    },
+    vnpayPayDate: {
+      type: String,
+    },
+    vnpayResponseCode: {
+      type: String,
     },
     bookedAt: {
       type: Date,
