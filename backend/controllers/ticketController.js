@@ -59,16 +59,12 @@ export const getTicketById = asyncHandler(async (req, res) => {
 // @desc    Đặt vé xe mới
 // @route   POST /api/tickets
 // @access  Public
-export const createTicket = asyncHandler(async (req, res) => {
-  const {
-    tripId,
-    userId,
-    seats,
-    passengerName,
-    passengerPhone,
-    paymentMethod,
-  } = req.body;
-
+// Kiểm tra trip/ghế, giữ ghế và tạo Ticket với status/paymentMethod tuỳ ý.
+// Dùng chung cho createTicket (đặt vé trực tiếp) và createVnpayPaymentUrl (đặt vé chờ thanh toán VNPay).
+export const reserveTicket = async (
+  res,
+  { tripId, userId, seats, passengerName, passengerPhone, paymentMethod, status }
+) => {
   // 1. Kiểm tra User tồn tại
   const user = await User.findById(userId);
   if (!user) {
@@ -117,8 +113,8 @@ export const createTicket = asyncHandler(async (req, res) => {
     passengerName: passengerName || user.name,
     passengerPhone: passengerPhone || user.phone,
     totalPrice,
-    status: 'confirmed', // Xác nhận luôn (hoặc pending tùy flow, ở đây mặc định confirmed)
-    paymentMethod: paymentMethod || 'qr',
+    status,
+    paymentMethod,
     busType: trip.busType,
     busNumber: trip.busNumber,
     company: trip.company,
@@ -128,6 +124,32 @@ export const createTicket = asyncHandler(async (req, res) => {
   trip.bookedSeats.push(...seats);
   trip.availableSeats -= seats.length;
   await trip.save();
+
+  return ticket;
+};
+
+// @desc    Đặt vé xe mới
+// @route   POST /api/tickets
+// @access  Public
+export const createTicket = asyncHandler(async (req, res) => {
+  const {
+    tripId,
+    userId,
+    seats,
+    passengerName,
+    passengerPhone,
+    paymentMethod,
+  } = req.body;
+
+  const ticket = await reserveTicket(res, {
+    tripId,
+    userId,
+    seats,
+    passengerName,
+    passengerPhone,
+    paymentMethod: paymentMethod || 'qr',
+    status: 'confirmed', // Xác nhận luôn (hoặc pending tùy flow, ở đây mặc định confirmed)
+  });
 
   res.status(201).json({
     success: true,

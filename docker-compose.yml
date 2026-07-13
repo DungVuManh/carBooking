@@ -1,0 +1,69 @@
+version: '3.8'
+
+services:
+  database:
+    image: mongo:latest
+    container_name: carbooking-db
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    container_name: carbooking-backend
+    ports:
+      - "4000:3000"
+    environment:
+      - MONGO_URI=${MONGO_URI}
+      - PORT=3000
+      - JWT_SECRET=${JWT_SECRET}
+      - NODE_ENV=development
+      - VNP_TMN_CODE=${VNP_TMN_CODE}
+      - VNP_HASH_SECRET=${VNP_HASH_SECRET}
+      - VNP_URL=${VNP_URL}
+      - VNP_RETURN_URL=${VNP_RETURN_URL}
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    depends_on:
+      - database
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile.dev
+    container_name: carbooking-web
+    ports:
+      - "6173:5173"
+    environment:
+      - BACKEND_URL=http://carbooking-backend:3000
+    volumes:
+      - ./web:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+
+  mobile:
+    build:
+      context: ./mobile/Car_Booking
+      dockerfile: Dockerfile.dev
+    container_name: carbooking-mobile
+    ports:
+      - "8081:8081"
+    environment:
+      - REACT_NATIVE_PACKAGER_HOSTNAME=${REACT_NATIVE_PACKAGER_HOSTNAME}
+      - EXPO_PUBLIC_API_URL_WEB=${EXPO_PUBLIC_API_URL_WEB}
+      - EXPO_PUBLIC_API_URL_MOBILE=${EXPO_PUBLIC_API_URL_MOBILE}
+      - EXPO_OFFLINE=1
+      - NODE_OPTIONS=--max-old-space-size=1024
+    volumes:
+      - ./mobile/Car_Booking:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+
+volumes:
+  mongo-data:

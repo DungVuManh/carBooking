@@ -11,6 +11,7 @@ import routeRoutes from "./routes/routeRoutes.js";
 import tripRoutes from "./routes/tripRoutes.js";
 import ticketRoutes from "./routes/ticketRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
+import paymentRoutes from "./routes/paymentRoutes.js";
 
 // Import Middlewares
 import { notFound, errorHandler } from "./middleware/errorMiddleware.js";
@@ -30,6 +31,7 @@ app.use("/api/routes", routeRoutes);
 app.use("/api/trips", tripRoutes);
 app.use("/api/tickets", ticketRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/payments", paymentRoutes);
 
 // Route chính kiểm tra server
 app.get("/", (req, res) => {
