@@ -17,7 +17,7 @@ services:
     ports:
       - "4000:3000"
     environment:
-      - MONGO_URI=mongodb://database:27017/carbooking
+      - MONGO_URI=mongodb://carbooking-db:27017/carbooking
       - PORT=3000
       - JWT_SECRET=carbookingsecret
       - NODE_ENV=development
@@ -35,7 +35,7 @@ services:
     ports:
       - "6173:5173"
     environment:
-      - BACKEND_URL=http://backend:3000
+      - BACKEND_URL=http://carbooking-backend:3000
     volumes:
       - ./web:/app
       - /app/node_modules
