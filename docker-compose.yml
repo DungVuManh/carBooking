@@ -48,7 +48,7 @@ services:
       dockerfile: Dockerfile.dev
     container_name: carbooking-mobile
     ports:
-      - "8082:8081"
+      - "8081:8081"
     environment:
       - REACT_NATIVE_PACKAGER_HOSTNAME=${REACT_NATIVE_PACKAGER_HOSTNAME}
       - EXPO_PUBLIC_API_URL_WEB=${EXPO_PUBLIC_API_URL_WEB}
