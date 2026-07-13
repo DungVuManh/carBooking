@@ -33,6 +33,7 @@ touch .env
 update_env_var "REACT_NATIVE_PACKAGER_HOSTNAME" "$HOST_IP"
 update_env_var "EXPO_PUBLIC_API_URL_MOBILE" "http://$HOST_IP:4000/api"
 update_env_var "EXPO_PUBLIC_API_URL_WEB" "http://localhost:4000/api"
+update_env_var "VNP_RETURN_URL" "http://$HOST_IP:4000/api/payments/vnpay/return"
 
 echo "Updated root .env with dynamic host IP variables for Podman"
 

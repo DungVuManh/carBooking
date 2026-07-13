@@ -21,6 +21,10 @@ services:
       - PORT=3000
       - JWT_SECRET=${JWT_SECRET}
       - NODE_ENV=development
+      - VNP_TMN_CODE=${VNP_TMN_CODE}
+      - VNP_HASH_SECRET=${VNP_HASH_SECRET}
+      - VNP_URL=${VNP_URL}
+      - VNP_RETURN_URL=${VNP_RETURN_URL}
     volumes:
       - ./backend:/app
       - /app/node_modules
