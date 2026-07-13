@@ -54,6 +54,7 @@ services:
       - EXPO_PUBLIC_API_URL_WEB=${EXPO_PUBLIC_API_URL_WEB}
       - EXPO_PUBLIC_API_URL_MOBILE=${EXPO_PUBLIC_API_URL_MOBILE}
       - EXPO_OFFLINE=1
+      - NODE_OPTIONS=--max-old-space-size=1024
     volumes:
       - ./mobile/Car_Booking:/app
       - /app/node_modules
