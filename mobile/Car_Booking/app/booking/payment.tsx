@@ -18,6 +18,7 @@ import {
   StatusBar,
   ActivityIndicator,
 } from 'react-native';
+import { WebView } from 'react-native-webview';
 import { Ionicons } from '@expo/vector-icons';
 import {
   COLORS,
@@ -104,8 +105,10 @@ export default function PaymentScreen() {
     email,
     setEmail,
     step,
-    handleShowQR,
-    handleConfirmPayment,
+    paymentUrl,
+    vnpayReturnPrefix,
+    handleVNPayCheckout,
+    handleWebViewNavigation,
     handleBackPress,
   } = usePayment();
 
@@ -130,7 +133,7 @@ export default function PaymentScreen() {
           <Ionicons name="arrow-back" size={24} color={COLORS.white} />
         </TouchableOpacity>
         <Text style={styles.headerText}>
-          {step === 'form' ? 'Thông tin đặt vé' : 'Thanh toán QR'}
+          {step === 'form' ? 'Thông tin đặt vé' : 'Thanh toán VNPay'}
         </Text>
         <View style={{ width: 40 }} />
       </View>
@@ -204,79 +207,38 @@ export default function PaymentScreen() {
             </View>
           </View>
 
-          <TouchableOpacity style={styles.primaryBtn} onPress={handleShowQR}>
-            <Ionicons name="qr-code-outline" size={20} color={COLORS.white} />
-            <Text style={styles.primaryBtnText}>Xem QR thanh toán</Text>
+          <TouchableOpacity style={styles.primaryBtn} onPress={handleVNPayCheckout}>
+            <Ionicons name="card-outline" size={20} color={COLORS.white} />
+            <Text style={styles.primaryBtnText}>Thanh toán qua VNPay</Text>
           </TouchableOpacity>
 
           <View style={{ height: 40 }} />
         </ScrollView>
       )}
 
-      {/* ── BƯỚC 2: QR THANH TOÁN ── */}
-      {(step === 'qr' || step === 'loading') && (
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.qrContainer}>
-          <Text style={styles.qrTitle}>Quét mã QR để thanh toán</Text>
-          <Text style={styles.qrSubtitle}>
-            Mở ứng dụng ngân hàng và quét mã bên dưới
-          </Text>
-
-          {/* Khung QR giả lập */}
-          <View style={styles.qrBox}>
-            <View style={styles.qrImagePlaceholder}>
-              <Text style={styles.qrPlaceholderText}>QR CODE</Text>
-              <View style={styles.qrGrid}>
-                {Array.from({ length: 49 }).map((_, i) => (
-                  <View
-                    key={i}
-                    style={[
-                      styles.qrCell,
-                      (i % 3 === 0 || i % 7 === 0 || i % 11 === 0) && styles.qrCellFilled,
-                    ]}
-                  />
-                ))}
-              </View>
+      {/* ── BƯỚC 2: WEBVIEW THANH TOÁN VNPAY ── */}
+      {step === 'vnpay-webview' && paymentUrl && (
+        <WebView
+          source={{ uri: paymentUrl }}
+          onShouldStartLoadWithRequest={(request) => handleWebViewNavigation(request.url)}
+          startInLoadingState
+          renderLoading={() => (
+            <View style={styles.webviewLoading}>
+              <ActivityIndicator color={COLORS.primary} size="large" />
             </View>
-            <Text style={styles.qrAmount}>{formatPrice(price)}</Text>
-            <Text style={styles.qrBankInfo}>Xe DungVm - STK: 9999 8888 7777</Text>
-            <Text style={styles.qrNote}>Nội dung CK: {seats.join('')} - {name}</Text>
-          </View>
+          )}
+          style={{ flex: 1 }}
+        />
+      )}
 
-          {/* Hướng dẫn thanh toán */}
-          <View style={styles.instructionCard}>
-            {['Mở app ngân hàng hoặc ví điện tử', 'Chọn "Quét QR" hoặc "Chuyển tiền"', 'Quét mã QR bên trên', 'Kiểm tra thông tin và xác nhận'].map(
-              (stepText, i) => (
-                <View key={i} style={styles.instructionItem}>
-                  <View style={styles.stepBadge}>
-                    <Text style={styles.stepNumber}>{i + 1}</Text>
-                  </View>
-                  <Text style={styles.instructionText}>{stepText}</Text>
-                </View>
-              )
-            )}
-          </View>
-
-          {/* Nút xác nhận đã thanh toán */}
-          <TouchableOpacity
-            style={[styles.primaryBtn, step === 'loading' && styles.btnLoading]}
-            onPress={handleConfirmPayment}
-            disabled={step === 'loading'}
-          >
-            {step === 'loading' ? (
-              <>
-                <ActivityIndicator color={COLORS.white} size="small" />
-                <Text style={styles.primaryBtnText}>Đang xử lý...</Text>
-              </>
-            ) : (
-              <>
-                <Ionicons name="checkmark-circle-outline" size={20} color={COLORS.white} />
-                <Text style={styles.primaryBtnText}>Tôi đã thanh toán xong</Text>
-              </>
-            )}
-          </TouchableOpacity>
-
-          <View style={{ height: 40 }} />
-        </ScrollView>
+      {/* ── ĐANG XỬ LÝ KẾT QUẢ THANH TOÁN ── */}
+      {step === 'loading' && (
+        <View style={styles.webviewLoading}>
+          <ActivityIndicator color={COLORS.primary} size="large" />
+          <Text style={{ marginTop: SPACING.md, color: COLORS.textSecondary }}>
+            Đang xử lý thanh toán...
+          </Text>
+        </View>
       )}
     </SafeAreaView>
   );
@@ -375,103 +337,9 @@ const styles = StyleSheet.create({
     color: COLORS.white,
   },
   btnLoading: { backgroundColor: COLORS.textSecondary },
-  qrContainer: {
-    alignItems: 'center',
-    padding: SPACING.md,
-  },
-  qrTitle: {
-    fontSize: FONT_SIZE.xl,
-    fontWeight: FONT_WEIGHT.bold,
-    color: COLORS.textPrimary,
-    textAlign: 'center',
-    marginBottom: SPACING.sm,
-  },
-  qrSubtitle: {
-    fontSize: FONT_SIZE.sm,
-    color: COLORS.textSecondary,
-    textAlign: 'center',
-    marginBottom: SPACING.lg,
-  },
-  qrBox: {
-    backgroundColor: COLORS.white,
-    borderRadius: RADIUS.xl,
-    padding: SPACING.lg,
-    alignItems: 'center',
-    width: '100%',
-    ...SHADOWS.medium,
-    marginBottom: SPACING.md,
-  },
-  qrImagePlaceholder: {
-    width: 200,
-    height: 200,
-    backgroundColor: COLORS.white,
-    borderWidth: 3,
-    borderColor: COLORS.primary,
-    borderRadius: RADIUS.md,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: SPACING.md,
-    padding: 8,
-  },
-  qrPlaceholderText: {
-    fontSize: FONT_SIZE.xs,
-    color: COLORS.textTertiary,
-    marginBottom: 8,
-  },
-  qrGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    width: 140,
-    gap: 2,
-  },
-  qrCell: {
-    width: 17,
-    height: 17,
-    backgroundColor: COLORS.white,
-    borderWidth: 0.5,
-    borderColor: COLORS.border,
-  },
-  qrCellFilled: {
-    backgroundColor: COLORS.black,
-  },
-  qrAmount: {
-    fontSize: FONT_SIZE.xxl,
-    fontWeight: FONT_WEIGHT.extrabold,
-    color: COLORS.primary,
-    marginBottom: 4,
-  },
-  qrBankInfo: {
-    fontSize: FONT_SIZE.sm,
-    color: COLORS.textSecondary,
-    marginBottom: 4,
-  },
-  qrNote: {
-    fontSize: FONT_SIZE.xs,
-    color: COLORS.textTertiary,
-    fontStyle: 'italic',
-  },
-  instructionCard: {
-    backgroundColor: COLORS.white,
-    borderRadius: RADIUS.lg,
-    padding: SPACING.md,
-    width: '100%',
-    marginBottom: SPACING.md,
-    ...SHADOWS.small,
-  },
-  instructionItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: SPACING.sm,
-    gap: SPACING.sm,
-  },
-  stepBadge: {
-    width: 28,
-    height: 28,
-    borderRadius: RADIUS.full,
-    backgroundColor: COLORS.primary,
+  webviewLoading: {
+    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  stepNumber: { fontSize: FONT_SIZE.sm, fontWeight: FONT_WEIGHT.bold, color: COLORS.white },
-  instructionText: { flex: 1, fontSize: FONT_SIZE.sm, color: COLORS.textPrimary },
 });
