@@ -14,11 +14,27 @@ echo "Detected Host LAN IP: $HOST_IP"
 ENV_FILE="mobile/Car_Booking/.env"
 echo "EXPO_PUBLIC_API_URL_MOBILE=http://$HOST_IP:4000/api" > "$ENV_FILE"
 echo "EXPO_PUBLIC_API_URL_WEB=http://localhost:4000/api" >> "$ENV_FILE"
-
 echo "Updated $ENV_FILE with local host IP"
 
-# Export environment variable for docker-compose interpolation
-export REACT_NATIVE_PACKAGER_HOSTNAME="$HOST_IP"
+# Helper function to update or append variables in root .env for Podman Compose
+update_env_var() {
+  local var_name=$1
+  local var_value=$2
+  if grep -q "^${var_name}=" .env; then
+    sed -i '' "s|^${var_name}=.*|${var_name}=${var_value}|g" .env
+  else
+    echo "${var_name}=${var_value}" >> .env
+  fi
+}
+
+# Ensure root .env exists
+touch .env
+
+update_env_var "REACT_NATIVE_PACKAGER_HOSTNAME" "$HOST_IP"
+update_env_var "EXPO_PUBLIC_API_URL_MOBILE" "http://$HOST_IP:4000/api"
+update_env_var "EXPO_PUBLIC_API_URL_WEB" "http://localhost:4000/api"
+
+echo "Updated root .env with dynamic host IP variables for Podman"
 
 # Start podman compose
 echo "Starting Podman Compose..."

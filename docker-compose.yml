@@ -17,9 +17,9 @@ services:
     ports:
       - "4000:3000"
     environment:
-      - MONGO_URI=mongodb://carbooking-db:27017/carbooking
+      - MONGO_URI=${MONGO_URI}
       - PORT=3000
-      - JWT_SECRET=carbookingsecret
+      - JWT_SECRET=${JWT_SECRET}
       - NODE_ENV=development
     volumes:
       - ./backend:/app
@@ -51,6 +51,8 @@ services:
       - "8082:8081"
     environment:
       - REACT_NATIVE_PACKAGER_HOSTNAME=${REACT_NATIVE_PACKAGER_HOSTNAME}
+      - EXPO_PUBLIC_API_URL_WEB=${EXPO_PUBLIC_API_URL_WEB}
+      - EXPO_PUBLIC_API_URL_MOBILE=${EXPO_PUBLIC_API_URL_MOBILE}
     volumes:
       - ./mobile/Car_Booking:/app
       - /app/node_modules
