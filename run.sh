@@ -12,8 +12,8 @@ echo "Detected Host LAN IP: $HOST_IP"
 
 # Create or update mobile .env file
 ENV_FILE="mobile/Car_Booking/.env"
-echo "EXPO_PUBLIC_API_URL_MOBILE=http://$HOST_IP:3000/api" > "$ENV_FILE"
-echo "EXPO_PUBLIC_API_URL_WEB=http://localhost:3000/api" >> "$ENV_FILE"
+echo "EXPO_PUBLIC_API_URL_MOBILE=http://$HOST_IP:4000/api" > "$ENV_FILE"
+echo "EXPO_PUBLIC_API_URL_WEB=http://localhost:4000/api" >> "$ENV_FILE"
 
 echo "Updated $ENV_FILE with local host IP"
 
