@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  database:
+    image: mongo:latest
+    container_name: carbooking-db
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    container_name: carbooking-backend
+    ports:
+      - "3000:3000"
+    environment:
+      - MONGO_URI=mongodb://database:27017/carbooking
+      - PORT=3000
+      - JWT_SECRET=carbookingsecret
+      - NODE_ENV=development
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    depends_on:
+      - database
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile.dev
+    container_name: carbooking-web
+    ports:
+      - "5173:5173"
+    environment:
+      - BACKEND_URL=http://backend:3000
+    volumes:
+      - ./web:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+
+  mobile:
+    build:
+      context: ./mobile/Car_Booking
+      dockerfile: Dockerfile.dev
+    container_name: carbooking-mobile
+    ports:
+      - "8081:8081"
+    environment:
+      - REACT_NATIVE_PACKAGER_HOSTNAME=${REACT_NATIVE_PACKAGER_HOSTNAME}
+    volumes:
+      - ./mobile/Car_Booking:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+
+volumes:
+  mongo-data:
