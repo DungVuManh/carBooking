@@ -1,120 +1,102 @@
-import Route from '../models/Route.js';
-import asyncHandler from '../middleware/asyncHandler.js';
+import Route from "../models/Route.js";
+import asyncHandler from "../middleware/asyncHandler.js";
 
-// @desc    Lấy tất cả tuyến đường
-// @route   GET /api/routes
-// @access  Public
 export const getRoutes = asyncHandler(async (req, res) => {
   const { from, to } = req.query;
-  let query = {};
 
-  if (from) {
-    query.from = { $regex: from, $options: 'i' };
-  }
-  if (to) {
-    query.to = { $regex: to, $options: 'i' };
-  }
+  const filter = {
+    ...(from && { from: { $regex: from, $options: "i" } }),
+    ...(to && { to: { $regex: to, $options: "i" } }),
+  };
 
-  const routes = await Route.find(query);
+  const data = await Route.find(filter);
+
   res.status(200).json({
     success: true,
-    count: routes.length,
-    data: routes,
+    count: data.length,
+    data,
   });
 });
 
-// @desc    Lấy tuyến đường theo ID
-// @route   GET /api/routes/:id
-// @access  Public
 export const getRouteById = asyncHandler(async (req, res) => {
-  const route = await Route.findById(req.params.id);
+  const data = await Route.findById(req.params.id);
 
-  if (!route) {
+  if (!data) {
     res.status(404);
-    throw new Error('Không tìm thấy tuyến đường');
+    throw new Error("Không tìm thấy tuyến đường");
   }
 
-  res.status(200).json({
+  res.json({
     success: true,
-    data: route,
+    data,
   });
 });
 
-// @desc    Tạo tuyến đường mới
-// @route   POST /api/routes
-// @access  Public
 export const createRoute = asyncHandler(async (req, res) => {
-  const { from, to, distance, duration } = req.body;
+  const { from, to } = req.body;
 
-  // Kiểm tra trùng lặp tuyến đường từ-đến
-  const routeExists = await Route.findOne({ from, to });
-  if (routeExists) {
+  const duplicated = await Route.exists({ from, to });
+
+  if (duplicated) {
     res.status(400);
-    throw new Error('Tuyến đường này đã tồn tại');
+    throw new Error("Tuyến đường này đã tồn tại");
   }
 
-  const route = await Route.create({
-    from,
-    to,
-    distance,
-    duration,
-  });
+  const data = await new Route(req.body).save();
 
   res.status(201).json({
     success: true,
-    data: route,
+    data,
   });
 });
 
-// @desc    Cập nhật tuyến đường
-// @route   PUT /api/routes/:id
-// @access  Public
 export const updateRoute = asyncHandler(async (req, res) => {
-  const { from, to, distance, duration } = req.body;
-  const route = await Route.findById(req.params.id);
+  const current = await Route.findById(req.params.id);
 
-  if (!route) {
+  if (!current) {
     res.status(404);
-    throw new Error('Không tìm thấy tuyến đường để cập nhật');
+    throw new Error("Không tìm thấy tuyến đường để cập nhật");
   }
 
-  // Nếu cập nhật from hoặc to, check trùng tuyến đường khác
-  if ((from && from !== route.from) || (to && to !== route.to)) {
-    const checkFrom = from || route.from;
-    const checkTo = to || route.to;
-    const routeExists = await Route.findOne({ from: checkFrom, to: checkTo });
-    if (routeExists && routeExists._id.toString() !== route._id.toString()) {
-      res.status(400);
-      throw new Error('Tuyến đường mới đã tồn tại trên hệ thống');
+  const nextFrom = req.body.from ?? current.from;
+  const nextTo = req.body.to ?? current.to;
+
+  const duplicated = await Route.findOne({
+    from: nextFrom,
+    to: nextTo,
+    _id: { $ne: current._id },
+  });
+
+  if (duplicated) {
+    res.status(400);
+    throw new Error("Tuyến đường mới đã tồn tại trên hệ thống");
+  }
+
+  const updated = await Route.findByIdAndUpdate(
+    req.params.id,
+    { $set: req.body },
+    {
+      new: true,
+      runValidators: true,
     }
-  }
+  );
 
-  route.from = from || route.from;
-  route.to = to || route.to;
-  route.distance = distance || route.distance;
-  route.duration = duration || route.duration;
-
-  const updatedRoute = await route.save();
-  res.status(200).json({
+  res.json({
     success: true,
-    data: updatedRoute,
+    data: updated,
   });
 });
 
-// @desc    Xóa tuyến đường
-// @route   DELETE /api/routes/:id
-// @access  Public
 export const deleteRoute = asyncHandler(async (req, res) => {
-  const route = await Route.findById(req.params.id);
+  const deleted = await Route.findByIdAndDelete(req.params.id);
 
-  if (!route) {
+  if (!deleted) {
     res.status(404);
-    throw new Error('Không tìm thấy tuyến đường để xóa');
+    throw new Error("Không tìm thấy tuyến đường để xóa");
   }
 
-  await route.deleteOne();
-  res.status(200).json({
+  res.json({
     success: true,
-    message: 'Đã xóa tuyến đường thành công',
+    message: "Đã xóa tuyến đường thành công",
   });
 });
