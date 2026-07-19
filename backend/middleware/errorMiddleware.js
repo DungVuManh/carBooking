@@ -1,39 +1,36 @@
-// Middleware xử lý khi không tìm thấy route (404)
 export const notFound = (req, res, next) => {
-  const error = new Error(`Không tìm thấy đường dẫn - ${req.originalUrl}`);
   res.status(404);
-  next(error);
+  next(new Error(`Không tìm thấy đường dẫn - ${req.originalUrl}`));
 };
 
-// Middleware xử lý lỗi tập trung
 export const errorHandler = (err, req, res, next) => {
-  let statusCode = res.statusCode === 200 ? 500 : res.statusCode;
-  let message = err.message;
+  const { name, kind, code, keyValue, errors, message: errMessage, stack } = err;
 
-  // Lỗi định dạng ID không hợp lệ của Mongoose (CastError)
-  if (err.name === 'CastError' && err.kind === 'ObjectId') {
-    statusCode = 400;
-    message = 'ID không hợp lệ hoặc không đúng định dạng';
+  let status = res.statusCode !== 200 ? res.statusCode : 500;
+  let message = errMessage;
+
+  switch (true) {
+    case name === "CastError" && kind === "ObjectId":
+      status = 400;
+      message = "ID không hợp lệ hoặc không đúng định dạng";
+      break;
+
+    case code === 11000: {
+      const duplicatedField = Object.keys(keyValue ?? {})[0];
+      status = 400;
+      message = `Dữ liệu đã tồn tại hoặc bị trùng lặp: ${duplicatedField ?? ""}`;
+      break;
+    }
+
+    case name === "ValidationError":
+      status = 400;
+      message = Object.values(errors).map(e => e.message).join(", ");
+      break;
   }
 
-  // Lỗi trùng lặp key (ví dụ: trùng email)
-  if (err.code === 11000) {
-    statusCode = 400;
-    const field = Object.keys(err.keyValue || {})[0];
-    message = `Dữ liệu đã tồn tại hoặc bị trùng lặp: ${field || ''}`;
-  }
-
-  // Lỗi validation của Mongoose
-  if (err.name === 'ValidationError') {
-    statusCode = 400;
-    message = Object.values(err.errors)
-      .map((val) => val.message)
-      .join(', ');
-  }
-
-  res.status(statusCode).json({
+  return res.status(status).json({
     success: false,
     message,
-    stack: process.env.NODE_ENV === 'production' ? null : err.stack,
+    stack: process.env.NODE_ENV === "production" ? undefined : stack,
   });
 };
